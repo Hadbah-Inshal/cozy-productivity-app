@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cozy Productivity Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-30px); }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .wiggle-animation {
+      animation: wiggle 1s ease-in-out infinite;
+    }
+    
+    .pulse-animation {
+      animation: pulse-soft 2s ease-in-out infinite;
+    }
+    
+    .confetti-particle {
+      animation: confetti 1s ease-out forwards;
+    }
+    
+    .task-enter {
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.6s ease-out;
+    }
+    
+    .slide-out {
+      animation: slideOut 0.4s ease-out forwards;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .checkbox-cute {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    
+    .checkbox-cute:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      font-weight: bold;
+    }
+    
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+    
+    .blob-bg {
+      background: radial-gradient(ellipse at 20% 20%, rgba(255,182,193,0.3) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 80%, rgba(173,216,230,0.3) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 50%, rgba(255,218,185,0.2) 0%, transparent 70%);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full"><!-- Welcome Screen -->
+  <div id="welcome-screen" class="h-full w-full flex items-center justify-center blob-bg" style="background-color: #FFF5F5;">
+   <div class="text-center fade-in px-6">
+    <div class="mb-8"><span class="text-8xl inline-block float-animation">🌸</span>
+    </div>
+    <h1 id="welcome-title" class="text-5xl font-bold mb-4" style="font-family: 'Quicksand', sans-serif; color: #E85A71;">Welcome!</h1>
+    <p id="welcome-message" class="text-xl mb-8" style="font-family: 'Quicksand', sans-serif; color: #6B5B6E;">Let's make today productive together ✨</p>
+    <form id="name-form" class="max-w-md mx-auto"><label for="user-name-input" class="block text-lg mb-3" style="font-family: 'Quicksand', sans-serif; color: #6B5B6E;"> What's your name? </label> <input type="text" id="user-name-input" placeholder="Enter your name..." class="w-full px-6 py-4 rounded-full border-2 focus:outline-none transition-all text-center text-lg mb-4" style="border-color: #FFE4E6; font-family: 'Quicksand', sans-serif; color: #6B5B6E;" required aria-label="Your name"> <button type="submit" class="w-full px-8 py-4 rounded-full font-bold text-lg transition-all hover:scale-105 shadow-lg" style="background-color: #4ECDC4; color: white; font-family: 'Quicksand', sans-serif;"> Let's Go! 🚀 </button>
+    </form>
+   </div>
+  </div><!-- Main App (Hidden initially) -->
+  <div id="app-wrapper" class="h-full w-full overflow-auto blob-bg hidden" style="background-color: #FFF5F5;">
+   <div class="max-w-4xl mx-auto p-6 space-y-6"><!-- Header -->
+    <header class="text-center py-4 relative"><!-- Settings Button --> <button id="settings-btn" class="absolute top-4 right-4 p-3 rounded-full shadow-lg transition-all hover:scale-110 hover:rotate-12" style="background-color: #FFFFFF;" aria-label="Open settings"> <span class="text-2xl">⚙️</span> </button>
+     <div class="inline-block float-animation"><span class="text-5xl">🌸</span>
+     </div>
+     <h1 id="app-title" class="text-4xl font-bold mt-2" style="font-family: 'Quicksand', sans-serif; color: #E85A71;">Cozy Productivity Hub</h1>
+     <p id="greeting-text" class="text-lg mt-2" style="font-family: 'Quicksand', sans-serif; color: #6B5B6E;">✨ Let's make today amazing! ✨</p>
+     <p id="user-greeting" class="text-xl mt-1 font-semibold" style="font-family: 'Quicksand', sans-serif; color: #E85A71;"><!-- User name will be inserted here --></p>
+    </header><!-- Stats Bar -->
+    <div class="flex justify-center gap-4 flex-wrap">
+     <div class="px-6 py-3 rounded-2xl shadow-md flex items-center gap-2" style="background-color: #FFFFFF;"><span class="text-2xl">📝</span>
+      <div>
+       <p class="text-xs" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">Total Tasks</p>
+       <p id="total-tasks" class="text-xl font-bold" style="color: #E85A71; font-family: 'Quicksand', sans-serif;">0</p>
+      </div>
+     </div>
+     <div class="px-6 py-3 rounded-2xl shadow-md flex items-center gap-2" style="background-color: #FFFFFF;"><span class="text-2xl">✅</span>
+      <div>
+       <p class="text-xs" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">Completed</p>
+       <p id="completed-tasks" class="text-xl font-bold" style="color: #4ECDC4; font-family: 'Quicksand', sans-serif;">0</p>
+      </div>
+     </div>
+     <div class="px-6 py-3 rounded-2xl shadow-md flex items-center gap-2" style="background-color: #FFFFFF;"><span class="text-2xl wiggle-animation">🔥</span>
+      <div>
+       <p class="text-xs" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">Streak</p>
+       <p id="streak-count" class="text-xl font-bold" style="color: #FFB347; font-family: 'Quicksand', sans-serif;">0</p>
+      </div>
+     </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6"><!-- Focus Timer Section -->
+     <section class="rounded-3xl p-6 shadow-lg" style="background-color: #FFFFFF;">
+      <h2 id="timer-label" class="text-xl font-bold mb-4 flex items-center gap-2" style="font-family: 'Quicksand', sans-serif; color: #E85A71;"><span>🍅</span> Focus Timer</h2>
+      <div class="flex flex-col items-center"><!-- Timer Display -->
+       <div class="relative w-48 h-48 mb-4">
+        <svg class="w-full h-full progress-ring" viewbox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#FFE4E6" stroke-width="12" /> <circle id="progress-circle" cx="100" cy="100" r="90" fill="none" stroke="#E85A71" stroke-width="12" stroke-linecap="round" stroke-dasharray="565.48" stroke-dashoffset="0" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center"><span id="timer-display" class="text-4xl font-bold" style="font-family: 'Quicksand', sans-serif; color: #E85A71;">25:00</span> <span id="timer-status" class="text-sm" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">Focus Time</span>
+        </div>
+       </div><!-- Timer Controls -->
+       <div class="flex gap-3 mb-4"><button id="timer-start" class="px-6 py-2 rounded-full font-semibold transition-all hover:scale-105 shadow-md" style="background-color: #4ECDC4; color: white; font-family: 'Quicksand', sans-serif;"> ▶ Start </button> <button id="timer-pause" class="px-6 py-2 rounded-full font-semibold transition-all hover:scale-105 shadow-md hidden" style="background-color: #FFB347; color: white; font-family: 'Quicksand', sans-serif;"> ⏸ Pause </button> <button id="timer-reset" class="px-6 py-2 rounded-full font-semibold transition-all hover:scale-105 shadow-md" style="background-color: #E85A71; color: white; font-family: 'Quicksand', sans-serif;"> ↺ Reset </button>
+       </div><!-- Timer Mode Selection -->
+       <div class="flex gap-2 flex-wrap justify-center"><button class="timer-mode px-4 py-1 rounded-full text-sm font-medium transition-all" data-minutes="25" style="background-color: #E85A71; color: white; font-family: 'Quicksand', sans-serif;"> 🍅 25 min </button> <button class="timer-mode px-4 py-1 rounded-full text-sm font-medium transition-all" data-minutes="5" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;"> ☕ 5 min </button> <button class="timer-mode px-4 py-1 rounded-full text-sm font-medium transition-all" data-minutes="15" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;"> 🌿 15 min </button>
+       </div>
+      </div><!-- Motivational Message -->
+      <div id="motivation-box" class="mt-4 p-3 rounded-xl text-center" style="background-color: #FFF5F5;">
+       <p id="motivation-text" class="text-sm" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">🌟 You're doing great! Keep going! 🌟</p>
+      </div>
+     </section><!-- Tasks Section -->
+     <section class="rounded-3xl p-6 shadow-lg" style="background-color: #FFFFFF;">
+      <h2 id="tasks-label" class="text-xl font-bold mb-4 flex items-center gap-2" style="font-family: 'Quicksand', sans-serif; color: #E85A71;"><span>📋</span> My Tasks</h2><!-- Add Task Form -->
+      <form id="task-form" class="mb-4">
+       <div class="flex gap-2"><input type="text" id="task-input" placeholder="Add a new task..." class="flex-1 px-4 py-2 rounded-full border-2 focus:outline-none transition-all" style="border-color: #FFE4E6; font-family: 'Quicksand', sans-serif; color: #6B5B6E;" aria-label="New task"> <button type="submit" class="px-4 py-2 rounded-full font-semibold transition-all hover:scale-105 shadow-md" style="background-color: #4ECDC4; color: white; font-family: 'Quicksand', sans-serif;"> + Add </button>
+       </div><!-- Category Selection -->
+       <div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="category-btn px-3 py-1 rounded-full text-xs font-medium transition-all" data-category="work" style="background-color: #E85A71; color: white; font-family: 'Quicksand', sans-serif;"> 💼 Work </button> <button type="button" class="category-btn px-3 py-1 rounded-full text-xs font-medium transition-all" data-category="personal" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;"> 🏠 Personal </button> <button type="button" class="category-btn px-3 py-1 rounded-full text-xs font-medium transition-all" data-category="health" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;"> 💪 Health </button> <button type="button" class="category-btn px-3 py-1 rounded-full text-xs font-medium transition-all" data-category="fun" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;"> 🎮 Fun </button>
+       </div>
+      </form><!-- Task Limit Warning -->
+      <div id="limit-warning" class="hidden mb-3 p-2 rounded-xl text-center text-sm" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;">
+       ⚠️ Maximum 999 tasks reached. Please delete some tasks.
+      </div><!-- Tasks List -->
+      <div id="tasks-container" class="space-y-2 max-h-64 overflow-y-auto pr-2"><!-- Tasks will be rendered here -->
+      </div><!-- Empty State -->
+      <div id="empty-state" class="text-center py-8"><span class="text-4xl float-animation inline-block">🌱</span>
+       <p class="mt-2 text-sm" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">No tasks yet! Add one to get started.</p>
+      </div>
+     </section>
+    </div><!-- Performance Section -->
+    <section id="performance-section" class="rounded-3xl p-6 shadow-lg" style="background-color: #FFFFFF;">
+     <h2 id="performance-title" class="text-xl font-bold mb-4 flex items-center gap-2" style="font-family: 'Quicksand', sans-serif; color: #E85A71;"><span>📊</span> Your Performance</h2>
+     <div id="chart-container" class="rounded-xl p-4 mb-4" style="background-color: #FFF5F5;">
+      <canvas id="performance-chart" width="400" height="200"></canvas>
+     </div>
+     <div class="grid grid-cols-2 gap-3">
+      <div id="completion-rate-box" class="text-center p-3 rounded-xl" style="background-color: #FFF5F5;">
+       <p class="completion-rate-label text-sm" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">Completion Rate</p>
+       <p id="completion-rate" class="text-2xl font-bold" style="color: #E85A71; font-family: 'Quicksand', sans-serif;">0%</p>
+      </div>
+      <div id="avg-tasks-box" class="text-center p-3 rounded-xl" style="background-color: #FFF5F5;">
+       <p class="avg-tasks-label text-sm" style="color: #6B5B6E; font-family: 'Quicksand', sans-serif;">Average per Day</p>
+       <p id="avg-tasks" class="text-2xl font-bold" style="color: #4ECDC4; font-family: 'Quicksand', sans-serif;">0</p>
+      </div>
+     </div>
+    </section><!-- Achievement Toast -->
+    <div id="achievement-toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full shadow-lg transition-all duration-300 opacity-0 translate-y-10" style="background-color: #4ECDC4; color: white; font-family: 'Quicksand', sans-serif;"><span id="achievement-text">🎉 Great job!</span>
+    </div><!-- Confetti Container -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50"></div><!-- Settings Dialog -->
+    <div id="settings-dialog" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+     <div class="rounded-3xl p-8 shadow-2xl max-w-lg w-full mx-4 max-h-[90%] overflow-y-auto" style="background-color: #FFFFFF;">
+      <div class="flex justify-between items-center mb-6">
+       <h2 id="settings-title" class="text-2xl font-bold" style="font-family: 'Quicksand', sans-serif; color: #E85A71;">⚙️ Settings</h2><button id="close-settings" class="text-3xl hover:scale-110 transition-transform" aria-label="Close settings">✕</button>
+      </div><!-- Theme Toggle -->
+      <div class="mb-6 pb-6 border-b-2" style="border-color: #FFE4E6;"><label class="block text-lg font-semibold mb-3" style="font-family: 'Quicksand', sans-serif; color: #6B5B6E;"> 🎨 Theme </label>
+       <div class="flex gap-3"><button id="light-theme-btn" class="flex-1 px-4 py-3 rounded-xl font-medium transition-all hover:scale-105 shadow-md" style="background-color: #E85A71; color: white; font-family: 'Quicksand', sans-serif;"> ☀️ Light &amp; Cozy </button> <button id="dark-theme-btn" class="flex-1 px-4 py-3 rounded-xl font-medium transition-all hover:scale-105 shadow-md" style="background-color: #FFE4E6; color: #E85A71; font-family: 'Quicksand', sans-serif;"> 🌙 Dark Academia </button>
+       </div>
+      </div><!-- Change Name -->
+      <div><label for="change-name-input" class="block text-lg font-semibold mb-3" style="font-family: 'Quicksand', sans-serif; color: #6B5B6E;"> 👤 Change Name </label>
+       <form id="change-name-form" class="flex gap-2"><input type="text" id="change-name-input" placeholder="Enter new name..." class="flex-1 px-4 py-2 rounded-full border-2 focus:outline-none transition-all" style="border-color: #FFE4E6; font-family: 'Quicksand', sans-serif; color: #6B5B6E;" aria-label="New name"> <button type="submit" class="px-6 py-2 rounded-full font-semibold transition-all hover:scale-105 shadow-md" style="background-color: #4ECDC4; color: white; font-family: 'Quicksand', sans-serif;"> Update </button>
+       </form>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      app_title: 'Cozy Productivity Hub',
+      greeting_text: '���� Let\'s make today amazing! ✨',
+      timer_label: '🍅 Focus Timer',
+      tasks_label: '📋 My Tasks',
+      welcome_message: 'Let\'s make today productive together ✨',
+      settings_title: '⚙️ Settings',
+      background_color: '#FFF5F5',
+      surface_color: '#FFFFFF',
+      text_color: '#6B5B6E',
+      primary_action: '#E85A71',
+      secondary_action: '#4ECDC4'
+    };
+
+    // Dark theme colors
+    const darkTheme = {
+      background_color: '#2C2416',
+      surface_color: '#3D3426',
+      text_color: '#E8DCC4',
+      primary_action: '#C19A6B',
+      secondary_action: '#8B7355'
+    };
+
+    // Light theme colors
+    const lightTheme = {
+      background_color: '#FFF5F5',
+      surface_color: '#FFFFFF',
+      text_color: '#6B5B6E',
+      primary_action: '#E85A71',
+      secondary_action: '#4ECDC4'
+    };
+
+    let config = { ...defaultConfig };
+    let tasks = [];
+    let selectedCategory = 'work';
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+    let totalTimerSeconds = 25 * 60;
+    let isTimerRunning = false;
+    let userName = '';
+    let isDarkTheme = false;
+
+    const motivationalMessages = [
+      "🌟 You're doing great! Keep going! 🌟",
+      "💪 Stay focused, you've got this!",
+      "🚀 One task at a time, you're unstoppable!",
+      "🌈 Great things take time, keep pushing!",
+      "🎯 Focus mode activated! You're amazing!",
+      "🌸 Take a breath, you're doing wonderful!",
+      "⭐ Every completed task is a victory!",
+      "🔥 You're on fire! Keep that momentum!"
+    ];
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        tasks = data;
+        renderTasks();
+        updateStats();
+        updatePerformanceChart();
+      }
+    };
+
+    // Initialize SDKs
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...defaultConfig, ...newConfig };
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (value) => window.elementSdk.setConfig({ background_color: value })
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (value) => window.elementSdk.setConfig({ surface_color: value })
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (value) => window.elementSdk.setConfig({ text_color: value })
+              },
+              {
+                get: () => cfg.primary_action || defaultConfig.primary_action,
+                set: (value) => window.elementSdk.setConfig({ primary_action: value })
+              },
+              {
+                get: () => cfg.secondary_action || defaultConfig.secondary_action,
+                set: (value) => window.elementSdk.setConfig({ secondary_action: value })
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => cfg.font_family || 'Quicksand',
+              set: (value) => window.elementSdk.setConfig({ font_family: value })
+            },
+            fontSizeable: {
+              get: () => cfg.font_size || 16,
+              set: (value) => window.elementSdk.setConfig({ font_size: value })
+            }
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['app_title', cfg.app_title || defaultConfig.app_title],
+            ['greeting_text', cfg.greeting_text || defaultConfig.greeting_text],
+            ['timer_label', cfg.timer_label || defaultConfig.timer_label],
+            ['tasks_label', cfg.tasks_label || defaultConfig.tasks_label],
+            ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message],
+            ['settings_title', cfg.settings_title || defaultConfig.settings_title]
+          ])
+        });
+      }
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+
+      setupEventListeners();
+      applyConfig();
+      
+      // Check if user name is stored
+      const storedName = localStorage.getItem('cozyAppUserName');
+      if (storedName) {
+        userName = storedName;
+        showMainApp();
+      }
+
+      // Check stored theme
+      const storedTheme = localStorage.getItem('cozyAppTheme');
+      if (storedTheme === 'dark') {
+        isDarkTheme = true;
+        applyTheme();
+      }
+    }
+
+    function applyTheme() {
+      const theme = isDarkTheme ? darkTheme : lightTheme;
+      
+      // Update theme buttons
+      const lightBtn = document.getElementById('light-theme-btn');
+      const darkBtn = document.getElementById('dark-theme-btn');
+      
+      if (isDarkTheme) {
+        darkBtn.style.backgroundColor = theme.primary_action;
+        darkBtn.style.color = 'white';
+        lightBtn.style.backgroundColor = theme.primary_action + '20';
+        lightBtn.style.color = theme.primary_action;
+      } else {
+        lightBtn.style.backgroundColor = theme.primary_action;
+        lightBtn.style.color = 'white';
+        darkBtn.style.backgroundColor = theme.primary_action + '20';
+        darkBtn.style.color = theme.primary_action;
+      }
+      
+      // Apply theme colors to config
+      config.background_color = theme.background_color;
+      config.surface_color = theme.surface_color;
+      config.text_color = theme.text_color;
+      config.primary_action = theme.primary_action;
+      config.secondary_action = theme.secondary_action;
+      
+      applyConfig();
+      renderTasks();
+      updatePerformanceChart();
+    }
+
+    function setupEventListeners() {
+      // Settings button
+      document.getElementById('settings-btn').addEventListener('click', () => {
+        document.getElementById('settings-dialog').classList.remove('hidden');
+      });
+
+      // Close settings
+      document.getElementById('close-settings').addEventListener('click', () => {
+        document.getElementById('settings-dialog').classList.add('hidden');
+      });
+
+      // Close settings on backdrop click
+      document.getElementById('settings-dialog').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-dialog') {
+          document.getElementById('settings-dialog').classList.add('hidden');
+        }
+      });
+
+      // Theme toggle
+      document.getElementById('light-theme-btn').addEventListener('click', () => {
+        isDarkTheme = false;
+        localStorage.setItem('cozyAppTheme', 'light');
+        applyTheme();
+      });
+
+      document.getElementById('dark-theme-btn').addEventListener('click', () => {
+        isDarkTheme = true;
+        localStorage.setItem('cozyAppTheme', 'dark');
+        applyTheme();
+      });
+
+      // Change name form
+      document.getElementById('change-name-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = document.getElementById('change-name-input').value.trim();
+        
+        if (newName) {
+          userName = newName;
+          localStorage.setItem('cozyAppUserName', userName);
+          document.getElementById('user-greeting').textContent = `Hello, ${userName}! 👋`;
+          document.getElementById('change-name-input').value = '';
+          showToast(`✅ Name updated to ${userName}!`);
+        }
+      });
+      
+      // Name form submission
+      document.getElementById('name-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('user-name-input');
+        userName = nameInput.value.trim();
+        
+        if (userName) {
+          localStorage.setItem('cozyAppUserName', userName);
+          
+          // Animate transition
+          const welcomeScreen = document.getElementById('welcome-screen');
+          welcomeScreen.classList.add('slide-out');
+          
+          setTimeout(() => {
+            showMainApp();
+          }, 400);
+        }
+      });
+      
+      // Task form submission
+      document.getElementById('task-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('task-input');
+        const text = input.value.trim();
+        
+        if (!text) return;
+        
+        if (tasks.length >= 999) {
+          document.getElementById('limit-warning').classList.remove('hidden');
+          return;
+        }
+        
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '...';
+        
+        const newTask = {
+          id: Date.now().toString(),
+          text,
+          completed: false,
+          category: selectedCategory,
+          createdAt: new Date().toISOString()
+        };
+        
+        if (window.dataSdk) {
+          const result = await window.dataSdk.create(newTask);
+          if (!result.isOk) {
+            showToast('❌ Failed to add task');
+          }
+        }
+        
+        submitBtn.disabled = false;
+        submitBtn.textContent = '+ Add';
+        input.value = '';
+      });
+
+      // Category selection
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.category;
+          const primaryAction = config.primary_action || defaultConfig.primary_action;
+          document.querySelectorAll('.category-btn').forEach(b => {
+            if (b.dataset.category === selectedCategory) {
+              b.style.backgroundColor = primaryAction;
+              b.style.color = 'white';
+            } else {
+              b.style.backgroundColor = primaryAction + '20';
+              b.style.color = primaryAction;
+            }
+          });
+        });
+      });
+
+      // Timer controls
+      document.getElementById('timer-start').addEventListener('click', startTimer);
+      document.getElementById('timer-pause').addEventListener('click', pauseTimer);
+      document.getElementById('timer-reset').addEventListener('click', resetTimer);
+
+      // Timer mode selection
+      document.querySelectorAll('.timer-mode').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const minutes = parseInt(btn.dataset.minutes);
+          setTimerMode(minutes, btn);
+        });
+      });
+    }
+
+    function showMainApp() {
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('app-wrapper').classList.remove('hidden');
+      document.getElementById('user-greeting').textContent = `Hello, ${userName}! 👋`;
+      applyConfig();
+      updatePerformanceChart();
+    }
+
+    function applyConfig() {
+      const fontFamily = config.font_family ? `${config.font_family}, Quicksand, sans-serif` : 'Quicksand, sans-serif';
+      const baseSize = config.font_size || 16;
+      
+      // Apply to welcome screen
+      document.getElementById('welcome-title').style.fontFamily = fontFamily;
+      document.getElementById('welcome-message').style.fontFamily = fontFamily;
+      document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+      document.querySelector('#name-form label').style.fontFamily = fontFamily;
+      document.getElementById('user-name-input').style.fontFamily = fontFamily;
+      document.querySelector('#name-form button').style.fontFamily = fontFamily;
+      
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryAction = config.primary_action || defaultConfig.primary_action;
+      const secondaryAction = config.secondary_action || defaultConfig.secondary_action;
+      
+      // Welcome screen colors
+      document.getElementById('welcome-screen').style.backgroundColor = bgColor;
+      document.getElementById('welcome-title').style.color = primaryAction;
+      document.getElementById('welcome-message').style.color = textColor;
+      document.querySelector('#name-form label').style.color = textColor;
+      document.getElementById('user-name-input').style.color = textColor;
+      document.getElementById('user-name-input').style.borderColor = primaryAction + '40';
+      document.querySelector('#name-form button').style.backgroundColor = secondaryAction;
+      
+      // Apply text content
+      document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('greeting-text').textContent = config.greeting_text || defaultConfig.greeting_text;
+      document.getElementById('timer-label').innerHTML = `<span>🍅</span> ${(config.timer_label || defaultConfig.timer_label).replace('🍅 ', '')}`;
+      document.getElementById('tasks-label').innerHTML = `<span>📋</span> ${(config.tasks_label || defaultConfig.tasks_label).replace('📋 ', '')}`;
+      document.getElementById('settings-title').textContent = config.settings_title || defaultConfig.settings_title;
+      
+      // Apply colors to main app
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      
+      document.getElementById('app-wrapper').style.backgroundColor = bgColor;
+      
+      // Update surfaces
+      document.querySelectorAll('section').forEach(el => el.style.backgroundColor = surfaceColor);
+      document.querySelectorAll('.px-6.py-3').forEach(el => el.style.backgroundColor = surfaceColor);
+      
+      // Update text colors
+      document.getElementById('app-title').style.color = primaryAction;
+      document.getElementById('greeting-text').style.color = textColor;
+      document.getElementById('user-greeting').style.color = primaryAction;
+      document.getElementById('timer-label').style.color = primaryAction;
+      document.getElementById('tasks-label').style.color = primaryAction;
+      document.getElementById('timer-display').style.color = primaryAction;
+      document.getElementById('timer-status').style.color = textColor;
+      document.getElementById('total-tasks').style.color = primaryAction;
+      document.getElementById('motivation-text').style.color = textColor;
+      
+      // Settings button
+      document.getElementById('settings-btn').style.backgroundColor = surfaceColor;
+      
+      // Settings dialog
+      document.querySelector('#settings-dialog > div').style.backgroundColor = surfaceColor;
+      document.getElementById('settings-title').style.color = primaryAction;
+      document.getElementById('close-settings').style.color = textColor;
+      document.querySelectorAll('#settings-dialog label').forEach(el => el.style.color = textColor);
+      document.getElementById('change-name-input').style.borderColor = primaryAction + '40';
+      document.getElementById('change-name-input').style.color = textColor;
+      document.querySelectorAll('#settings-dialog .border-b-2').forEach(el => el.style.borderColor = primaryAction + '20');
+      document.querySelectorAll('#settings-dialog .rounded-xl[style*="background-color"]').forEach(el => {
+        el.style.backgroundColor = bgColor;
+      });
+      
+      // Performance section colors
+      document.getElementById('performance-section').style.backgroundColor = surfaceColor;
+      document.getElementById('performance-title').style.color = primaryAction;
+      document.getElementById('chart-container').style.backgroundColor = bgColor;
+      document.getElementById('completion-rate-box').style.backgroundColor = bgColor;
+      document.getElementById('avg-tasks-box').style.backgroundColor = bgColor;
+      document.querySelector('.completion-rate-label').style.color = textColor;
+      document.querySelector('.avg-tasks-label').style.color = textColor;
+      document.getElementById('completion-rate').style.color = primaryAction;
+      document.getElementById('avg-tasks').style.color = secondaryAction;
+      
+      document.querySelectorAll('.text-xs, .text-sm').forEach(el => {
+        if (!el.closest('button')) el.style.color = textColor;
+      });
+      
+      // Update primary action buttons
+      document.getElementById('timer-reset').style.backgroundColor = primaryAction;
+      document.querySelectorAll('.timer-mode').forEach((btn, i) => {
+        if (i === 0) {
+          btn.style.backgroundColor = primaryAction;
+          btn.style.color = 'white';
+        } else {
+          btn.style.backgroundColor = primaryAction + '20';
+          btn.style.color = primaryAction;
+        }
+      });
+      
+      document.querySelectorAll('.category-btn').forEach((btn, i) => {
+        if (btn.dataset.category === selectedCategory) {
+          btn.style.backgroundColor = primaryAction;
+          btn.style.color = 'white';
+        } else {
+          btn.style.backgroundColor = primaryAction + '20';
+          btn.style.color = primaryAction;
+        }
+      });
+      
+      // Update secondary action buttons
+      document.getElementById('timer-start').style.backgroundColor = secondaryAction;
+      document.getElementById('timer-pause').style.backgroundColor = '#FFB347';
+      document.querySelector('#task-form button[type="submit"]').style.backgroundColor = secondaryAction;
+      document.getElementById('completed-tasks').style.color = secondaryAction;
+      document.getElementById('achievement-toast').style.backgroundColor = secondaryAction;
+      
+      // Update progress circle
+      document.getElementById('progress-circle').setAttribute('stroke', primaryAction);
+      
+      // Update motivation box
+      document.getElementById('motivation-box').style.backgroundColor = bgColor;
+      
+      // Update input border
+      document.getElementById('task-input').style.borderColor = primaryAction + '40';
+      document.getElementById('task-input').style.color = textColor;
+      
+      // Update limit warning
+      document.getElementById('limit-warning').style.backgroundColor = primaryAction + '20';
+      document.getElementById('limit-warning').style.color = primaryAction;
+      
+      // Apply fonts
+      document.querySelectorAll('[style*="font-family"]').forEach(el => {
+        el.style.fontFamily = fontFamily;
+      });
+      
+      // Apply font sizes
+      document.getElementById('welcome-title').style.fontSize = `${baseSize * 3.125}px`;
+      document.getElementById('welcome-message').style.fontSize = `${baseSize * 1.25}px`;
+      document.querySelector('#name-form label').style.fontSize = `${baseSize * 1.125}px`;
+      document.getElementById('user-name-input').style.fontSize = `${baseSize * 1.125}px`;
+      document.querySelector('#name-form button').style.fontSize = `${baseSize * 1.125}px`;
+      
+      document.getElementById('app-title').style.fontSize = `${baseSize * 2.5}px`;
+      document.getElementById('greeting-text').style.fontSize = `${baseSize * 1.125}px`;
+      document.getElementById('user-greeting').style.fontSize = `${baseSize * 1.25}px`;
+      document.getElementById('timer-display').style.fontSize = `${baseSize * 2.5}px`;
+      
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-container');
+      const emptyState = document.getElementById('empty-state');
+      const primaryAction = config.primary_action || defaultConfig.primary_action;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const fontFamily = config.font_family ? `${config.font_family}, Quicksand, sans-serif` : 'Quicksand, sans-serif';
+      
+      if (tasks.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.querySelector('p').style.color = textColor;
+        emptyState.querySelector('p').style.fontFamily = fontFamily;
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      const existingTasks = new Map([...container.children].map(el => [el.dataset.taskId, el]));
+      
+      const categoryEmojis = {
+        work: '💼',
+        personal: '🏠',
+        health: '💪',
+        fun: '🎮'
+      };
+      
+      tasks.forEach(task => {
+        let taskEl = existingTasks.get(task.__backendId);
+        
+        if (taskEl) {
+          // Update existing task
+          const checkbox = taskEl.querySelector('input[type="checkbox"]');
+          const textSpan = taskEl.querySelector('.task-text');
+          const categorySpan = taskEl.querySelector('.task-category');
+          
+          checkbox.checked = task.completed;
+          textSpan.textContent = task.text;
+          textSpan.style.textDecoration = task.completed ? 'line-through' : 'none';
+          textSpan.style.opacity = task.completed ? '0.6' : '1';
+          categorySpan.textContent = categoryEmojis[task.category] || '📝';
+          
+          existingTasks.delete(task.__backendId);
+        } else {
+          // Create new task element
+          taskEl = document.createElement('div');
+          taskEl.dataset.taskId = task.__backendId;
+          taskEl.className = 'task-enter flex items-center gap-3 p-3 rounded-xl transition-all hover:shadow-md';
+          taskEl.style.backgroundColor = primaryAction + '10';
+          
+          taskEl.innerHTML = `
+            <input type="checkbox" class="checkbox-cute" ${task.completed ? 'checked' : ''} 
+                   style="background-color: ${task.completed ? primaryAction : 'white'}; border: 2px solid ${primaryAction}; color: white;"
+                   aria-label="Mark task as ${task.completed ? 'incomplete' : 'complete'}">
+            <span class="task-category text-lg">${categoryEmojis[task.category] || '📝'}</span>
+            <span class="task-text flex-1" style="font-family: ${fontFamily}; color: ${textColor}; text-decoration: ${task.completed ? 'line-through' : 'none'}; opacity: ${task.completed ? '0.6' : '1'};">
+              ${task.text}
+            </span>
+            <button class="delete-btn text-lg hover:scale-110 transition-transform" aria-label="Delete task">🗑️</button>
+          `;
+          
+          // Checkbox change handler
+          taskEl.querySelector('input[type="checkbox"]').addEventListener('change', async (e) => {
+            const updatedTask = { ...task, completed: e.target.checked };
+            e.target.disabled = true;
+            
+            if (window.dataSdk) {
+              const result = await window.dataSdk.update(updatedTask);
+              if (result.isOk && e.target.checked) {
+                showToast(`🎉 Great job, ${userName}! Task completed!`);
+                triggerConfetti();
+              }
+            }
+            e.target.disabled = false;
+          });
+          
+          // Delete handler
+          taskEl.querySelector('.delete-btn').addEventListener('click', async () => {
+            const deleteBtn = taskEl.querySelector('.delete-btn');
+            deleteBtn.disabled = true;
+            
+            if (window.dataSdk) {
+              const result = await window.dataSdk.delete(task);
+              if (!result.isOk) {
+                showToast('❌ Failed to delete task');
+                deleteBtn.disabled = false;
+              }
+            }
+          });
+          
+          container.appendChild(taskEl);
+        }
+      });
+      
+      // Remove deleted tasks
+      existingTasks.forEach(el => el.remove());
+      
+      // Update limit warning
+      if (tasks.length >= 999) {
+        document.getElementById('limit-warning').classList.remove('hidden');
+      } else {
+        document.getElementById('limit-warning').classList.add('hidden');
+      }
+    }
+
+    function updateStats() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const streak = calculateStreak();
+      
+      document.getElementById('total-tasks').textContent = total;
+      document.getElementById('completed-tasks').textContent = completed;
+      document.getElementById('streak-count').textContent = streak;
+    }
+
+    function calculateStreak() {
+      // Simple streak calculation based on completed tasks
+      return tasks.filter(t => t.completed).length;
+    }
+
+    // Timer functions
+    function startTimer() {
+      if (isTimerRunning) return;
+      
+      isTimerRunning = true;
+      document.getElementById('timer-start').classList.add('hidden');
+      document.getElementById('timer-pause').classList.remove('hidden');
+      
+      updateMotivation();
+      
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerDisplay();
+        
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          isTimerRunning = false;
+          showToast(`🍅 Time's up, ${userName}! Take a break!`);
+          triggerConfetti();
+          resetTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!isTimerRunning) return;
+      
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('timer-start').classList.remove('hidden');
+      document.getElementById('timer-pause').classList.add('hidden');
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = totalTimerSeconds;
+      updateTimerDisplay();
+    }
+
+    function setTimerMode(minutes, activeBtn) {
+      pauseTimer();
+      totalTimerSeconds = minutes * 60;
+      timerSeconds = totalTimerSeconds;
+      updateTimerDisplay();
+      
+      const primaryAction = config.primary_action || defaultConfig.primary_action;
+      document.querySelectorAll('.timer-mode').forEach(btn => {
+        if (btn === activeBtn) {
+          btn.style.backgroundColor = primaryAction;
+          btn.style.color = 'white';
+        } else {
+          btn.style.backgroundColor = primaryAction + '20';
+          btn.style.color = primaryAction;
+        }
+      });
+      
+      // Update status text
+      const statusTexts = { 25: 'Focus Time', 5: 'Short Break', 15: 'Long Break' };
+      document.getElementById('timer-status').textContent = statusTexts[minutes] || 'Focus Time';
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timerSeconds / 60);
+      const seconds = timerSeconds % 60;
+      document.getElementById('timer-display').textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Update progress ring
+      const progress = (totalTimerSeconds - timerSeconds) / totalTimerSeconds;
+      const circumference = 2 * Math.PI * 90;
+      const offset = circumference * (1 - progress);
+      document.getElementById('progress-circle').style.strokeDashoffset = offset;
+    }
+
+    function updateMotivation() {
+      const randomMsg = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+      document.getElementById('motivation-text').textContent = randomMsg;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('achievement-toast');
+      document.getElementById('achievement-text').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-10');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-10');
+      }, 3000);
+    }
+
+    function triggerConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#E85A71', '#4ECDC4', '#FFB347', '#FF6B9D', '#C44AFF'];
+      
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'confetti-particle absolute';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = '50%';
+        particle.style.width = '10px';
+        particle.style.height = '10px';
+        particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        particle.style.animationDelay = Math.random() * 0.5 + 's';
+        container.appendChild(particle);
+        
+        setTimeout(() => particle.remove(), 1500);
+      }
+    }
+
+    function updatePerformanceChart() {
+      const canvas = document.getElementById('performance-chart');
+      const ctx = canvas.getContext('2d');
+      
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Get last 7 days of data
+      const today = new Date();
+      const days = [];
+      const completedCounts = [];
+      
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
+        days.push(dayName);
+        
+        // Count completed tasks for this day
+        const dayStart = new Date(date.setHours(0, 0, 0, 0)).getTime();
+        const dayEnd = new Date(date.setHours(23, 59, 59, 999)).getTime();
+        
+        const completedOnDay = tasks.filter(t => {
+          if (!t.completed || !t.createdAt) return false;
+          const taskDate = new Date(t.createdAt).getTime();
+          return taskDate >= dayStart && taskDate <= dayEnd && t.completed;
+        }).length;
+        
+        completedCounts.push(completedOnDay);
+      }
+      
+      // Calculate stats
+      const totalCompleted = tasks.filter(t => t.completed).length;
+      const totalTasks = tasks.length;
+      const completionRate = totalTasks > 0 ? Math.round((totalCompleted / totalTasks) * 100) : 0;
+      const avgPerDay = completedCounts.length > 0 ? Math.round(completedCounts.reduce((a, b) => a + b, 0) / 7) : 0;
+      
+      document.getElementById('completion-rate').textContent = `${completionRate}%`;
+      document.getElementById('avg-tasks').textContent = avgPerDay;
+      
+      // Chart dimensions
+      const padding = 40;
+      const chartWidth = canvas.width - padding * 2;
+      const chartHeight = canvas.height - padding * 2;
+      const maxValue = Math.max(...completedCounts, 5);
+      const barWidth = chartWidth / days.length;
+      
+      // Get colors
+      const primaryAction = config.primary_action || defaultConfig.primary_action;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const secondaryAction = config.secondary_action || defaultConfig.secondary_action;
+      
+      // Draw bars
+      completedCounts.forEach((count, i) => {
+        const barHeight = (count / maxValue) * chartHeight;
+        const x = padding + i * barWidth + barWidth * 0.2;
+        const y = padding + chartHeight - barHeight;
+        
+        // Draw bar with gradient
+        const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+        gradient.addColorStop(0, primaryAction);
+        gradient.addColorStop(1, secondaryAction);
+        
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x, y, barWidth * 0.6, barHeight);
+        
+        // Draw value on top of bar
+        ctx.fillStyle = textColor;
+        ctx.font = '12px Quicksand';
+        ctx.textAlign = 'center';
+        ctx.fillText(count, x + barWidth * 0.3, y - 5);
+      });
+      
+      // Draw day labels
+      ctx.fillStyle = textColor;
+      ctx.font = '11px Quicksand';
+      ctx.textAlign = 'center';
+      days.forEach((day, i) => {
+        const x = padding + i * barWidth + barWidth * 0.5;
+        const y = canvas.height - padding + 20;
+        ctx.fillText(day, x, y);
+      });
+      
+      // Draw y-axis line
+      ctx.strokeStyle = textColor + '40';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, padding + chartHeight);
+      ctx.stroke();
+      
+      // Draw x-axis line
+      ctx.beginPath();
+      ctx.moveTo(padding, padding + chartHeight);
+      ctx.lineTo(padding + chartWidth, padding + chartHeight);
+      ctx.stroke();
+    }
+
+    // Initialize the app
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c180091c0ea2097',t:'MTc2OTAxMDk5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
